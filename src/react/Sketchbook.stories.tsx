@@ -273,6 +273,11 @@ export const Drag: Story = {
     const { root, book, line, status, pages } = parts(context);
     await waitFor(() => expect(line).toHaveTextContent("Page 4–5 of 12"), SETTLED);
     const { width, height } = book.getBoundingClientRect();
+    // A page's own element, with a class name the book uses too: its styles are the page's.
+    const ink = document.createElement("span");
+    ink.className = "sb-paper";
+    ink.style.color = "red";
+    pages.querySelector("article")!.append(ink);
 
     // A short, slow pull from the bottom-right corner (no flick) falls back.
     pointer(book, "pointerdown", width - 4, height - 4);
@@ -284,6 +289,8 @@ export const Drag: Story = {
     await wait(900);
     await expect(line).toHaveTextContent("Page 4–5 of 12");
     await expect(status).toBeEmptyDOMElement();
+    await expect(ink.style.color).toBe("red");
+    ink.remove();
 
     // Pulled across to the left page: it turns.
     pointer(book, "pointerdown", width - 4, height - 4);
