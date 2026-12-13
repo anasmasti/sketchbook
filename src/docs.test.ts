@@ -59,6 +59,13 @@ const members = (name: string): string[] => {
   );
 };
 
+/** The Angular component's inputs, as a template names them (an alias counts, not its field). */
+const angularInputs = [
+  ...read("src/angular/sketchbook.ts").matchAll(
+    /^ {2}readonly (\w+) = input(?:<[^;]*?>)?\((?:[^;]*?alias: "([\w-]+)")?/gm,
+  ),
+].map(([, field, alias]) => alias ?? field!);
+
 /** The shipped React files' text (tests and stories left out). */
 const reactCode = (readdirSync(join(SRC, "react"), { recursive: true }) as string[])
   .filter((f) => /\.tsx?$/.test(f) && !/\.(test|stories)\.tsx?$|stories[\\/]/.test(f))
@@ -88,6 +95,12 @@ describe("the README documents", () => {
 
   it.each(members("SketchbookProps"))("the prop %s, in Props", (name) => {
     expect(hasRow(section("Props"), name)).toBe(true);
+  });
+
+  it("the Angular component's inputs: the props, but those its section names otherwise", () => {
+    const otherwise = members("SketchbookProps").filter((name) => !angularInputs.includes(name));
+    expect(angularInputs.filter((name) => !hasRow(section("Props"), name))).toEqual([]);
+    expect(otherwise.filter((name) => !section("Angular").includes(`\`${name}\``))).toEqual([]);
   });
 
   it.each(members("SketchbookHandle"))("the handle's %s, in Handle", (name) => {
