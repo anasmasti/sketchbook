@@ -1,4 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
 import type { SketchbookProps } from "./types";
 import { DemoBook, demoCovers, demoPages, demoTextures } from "./stories/demo";
@@ -314,6 +315,44 @@ const hover = (book: HTMLElement, x: number, y: number) => {
       clientY: r.top + y,
     }),
   );
+};
+
+/** The book with its site's own motion switch, as a project would pass it. */
+function MotionSwitch({ pageCount, ...props }: Args) {
+  const [reduced, setReduced] = useState(false);
+  return (
+    <>
+      <DemoBook {...props} pages={demoPages(pageCount)} reduceMotion={reduced} />
+      <button type="button" aria-pressed={reduced} onClick={() => setReduced(!reduced)}>
+        Reduce motion
+      </button>
+    </>
+  );
+}
+
+/** A corner lifts under the mouse and lies back down: focus on the page stays there. Reduced motion turned on meanwhile lays it down. */
+export const Peek: Story = {
+  args: { defaultPage: 4 },
+  render: (args) => <MotionSwitch {...args} />,
+  play: async (context) => {
+    const { book, line, pages } = parts(context);
+    await waitFor(() => expect(line).toHaveTextContent("Page 4–5 of 12"), SETTLED);
+    const { width, height } = book.getBoundingClientRect();
+    const bookmark = pages.querySelector<HTMLButtonElement>("article button")!;
+    bookmark.focus();
+
+    hover(book, width - 6, height - 6);
+    await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+    book.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    await waitFor(() => expect(book).not.toHaveAttribute("data-peek"), SETTLED);
+    await expect(document.activeElement).toBe(bookmark);
+
+    hover(book, width - 6, height - 6);
+    await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+    context.canvas.getByRole("button", { name: "Reduce motion" }).click();
+    await waitFor(() => expect(book).not.toHaveAttribute("data-peek"), SETTLED);
+    await expect(document.activeElement).toBe(bookmark);
+  },
 };
 
 /** The tallest the box scrolls while `act` runs, read every frame. */
