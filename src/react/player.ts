@@ -83,6 +83,8 @@ export interface Player {
   cancel(): void;
   /** Sets the position without playing (after `cancel`, e.g. on a layout change). */
   place(at: number): void;
+  /** Asks a peek in play to end now (its `onPreempt`); nothing else stops. */
+  endPeek(): void;
 }
 
 interface Call {
@@ -243,6 +245,9 @@ export function createPlayer(options: PlayerOptions, at: number): Player {
     },
     place(to) {
       at = to;
+    },
+    endPeek() {
+      lease?.preempt?.();
     },
   };
 }

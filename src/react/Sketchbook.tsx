@@ -459,7 +459,8 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         }
       },
       land: (at) => {
-        keepFocus();
+        // A peek lying back down took nothing away: focus on its page stays there.
+        if (!bookRef.current?.hasAttribute("data-peek")) keepFocus();
         return show(() => ({ at, move: null }));
       },
     };
@@ -557,6 +558,11 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
       root.focus({ preventScroll: true });
     }
   }, [book, measured, show, settle]);
+
+  // Motion turned off while a corner peeks: it lies down now, not once the mouse leaves.
+  useEffect(() => {
+    if (reduced) playerRef.current?.endPeek();
+  }, [reduced]);
 
   // ---- calls ----
 
