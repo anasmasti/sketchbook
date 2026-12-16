@@ -81,7 +81,7 @@ them.
   Angular entry Angular only (optional peers). `src/boundary.test.ts` fails on anything else.
 - **No framework in the core.** It must stay usable from Vue, Svelte or plain DOM.
 - **Plain CSS.** No preprocessor, no `@import`, no `url()`: textures come in as variables.
-- **The size budget** (`.size-limit.json`, brotli): core 5 kB, React 12 kB, Angular 14 kB, CSS
+- **The size budget** (`.size-limit.json`, brotli): core 5 kB, React 12.1 kB, Angular 14 kB, CSS
   3.5 kB. `npm run check` fails past it.
 - **Nothing instant.** Every visible change eases or fades.
 - **Reduced motion in every change.** With `reduceMotion`, a move is a short fade, and nothing

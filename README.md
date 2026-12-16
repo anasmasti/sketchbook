@@ -33,7 +33,7 @@ framework-free core.
   own.
 - **For everyone.** Keyboard, screen readers, touch, and reduced motion (every move becomes a
   short fade).
-- **Small and free-standing.** No dependencies, under 12 kB with the React component (brotli). A
+- **Small and free-standing.** No dependencies, about 12 kB with the React component (brotli). A
   framework-free core, and a React and an [Angular](#angular) component built on it. Plain CSS,
   tuned with variables. Works with server rendering.
 
