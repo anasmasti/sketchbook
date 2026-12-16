@@ -319,7 +319,7 @@ const hover = (book: HTMLElement, x: number, y: number) => {
 
 /** The book with its site's own motion switch, as a project would pass it. */
 function MotionSwitch({ pageCount, ...props }: Args) {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState(props.reduceMotion ?? false);
   return (
     <>
       <DemoBook {...props} pages={demoPages(pageCount)} reduceMotion={reduced} />
