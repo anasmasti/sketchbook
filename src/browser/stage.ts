@@ -74,7 +74,9 @@ export interface SketchbookState {
 /**
  * The book's moves (React's `ref`, Angular's component instance). Each returns a promise: `true` once the move has played,
  * `false` if there was nothing to do, or it was replaced by a later call or cancelled. A call
- * made during a move waits for it to end; only the latest waiting call is kept.
+ * made during a move waits for it to end; only the latest waiting call is kept. React's rejects
+ * if your `onChange` or `labels.status` throws; Angular catches what a `(stateChange)` handler
+ * throws, so only `labels.status` rejects there.
  */
 export interface SketchbookHandle {
   /** One step forward: the next page, or the board swinging. */

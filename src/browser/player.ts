@@ -191,6 +191,11 @@ export function createPlayer(options: PlayerOptions, at: number): Player {
       call.resolve(played);
     } catch (error) {
       call.reject(error);
+      // Cancelled on the way, the call has resolved already: the error still has to show.
+      if (gen !== generation)
+        queueMicrotask(() => {
+          throw error;
+        });
     } finally {
       // Not after a cancel: another call may be playing by now.
       if (current === call) next();
