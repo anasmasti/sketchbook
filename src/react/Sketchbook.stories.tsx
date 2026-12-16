@@ -326,7 +326,7 @@ const hover = (book: HTMLElement, x: number, y: number) => {
 
 /** The book with its site's own motion switch, as a project would pass it. */
 function MotionSwitch({ pageCount, ...props }: Args) {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState(props.reduceMotion ?? false);
   return (
     <>
       <DemoBook {...props} pages={demoPages(pageCount)} reduceMotion={reduced} />
@@ -350,6 +350,18 @@ export const Peek: Story = {
 
     hover(book, width - 6, height - 6);
     await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+    // The page underneath and the flap can't be seen, so they can't take the focus.
+    const button = (place: string) =>
+      pages.querySelector<HTMLButtonElement>(`.sb-face[data-place="${place}"] button`)!;
+    for (const place of ["right", "flap"]) {
+      button(place).focus();
+      await expect(document.activeElement).toBe(bookmark);
+    }
+    // The page being lifted and the one beside it stay usable.
+    for (const place of ["front", "left"]) {
+      button(place).focus();
+      await expect(document.activeElement).toBe(button(place));
+    }
     book.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
     await waitFor(() => expect(book).not.toHaveAttribute("data-peek"), SETTLED);
     await expect(document.activeElement).toBe(bookmark);
