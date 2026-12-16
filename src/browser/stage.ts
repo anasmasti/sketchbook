@@ -373,7 +373,10 @@ export function createBrowserStage(
     bookElement()?.querySelector<HTMLElement>(`:scope > ${path}`) ?? null;
   const face = (place: string) => element(`.sb-pages > [data-place="${place}"]`);
   const children = (el: HTMLElement) => el.children as HTMLCollectionOf<HTMLElement>;
-  const last = (el: Element | null | undefined) => el?.lastElementChild as HTMLElement | null;
+  // A face's or a board side's shading: its last child of that class. The content comes before
+  // it and may use the class too, and a project's code may append elements after it.
+  const shading = (el: HTMLElement, name = "sb-strip") =>
+    [...children(el)].filter((c) => c.classList.contains(name)).pop();
 
   // The elements this move has drawn on, for `bind` to clear: the pages' content is never touched.
   const drawn = new Set<HTMLElement>();
@@ -464,7 +467,7 @@ export function createBrowserStage(
       const crease = fold(corner, which, size);
       const s = turnStyle(crease, move.dir, size, spine);
       draw(front).clipPath = s.frontClip;
-      setStrip(last(front), s.frontShade);
+      setStrip(shading(front), s.frontShade);
       const [wide, near] = children(castBox);
       setStrip(wide, s.castWide);
       setStrip(near, s.castNear);
@@ -493,7 +496,7 @@ export function createBrowserStage(
       if (book.layout === "single" && move.under.kind !== "board") {
         draw(flapBox).opacity = singleFlapOpacity(crease, size).toFixed(3);
       }
-      const edge = last(flap);
+      const edge = shading(flap);
       setStrip(edge?.previousElementSibling as HTMLElement | null, s.flap.shade);
       setStrip(edge, s.flap.edge);
     },
@@ -503,7 +506,7 @@ export function createBrowserStage(
       if (!board || !bookEl) return;
       const s = boardStyle(degrees);
       draw(board).transform = s.transform;
-      for (const side of children(board)) draw(last(side)!).opacity = s.tint;
+      for (const side of children(board)) draw(shading(side, "sb-tint")!).opacity = s.tint;
       const castLeft = element(".sb-cast--left");
       const castRight = element(".sb-cast--right");
       if (castLeft) draw(castLeft).opacity = s.castLeft;

@@ -117,10 +117,16 @@ export const Default: Story = {
     await expect(
       book.offsetHeight + parseFloat(marginTop) + parseFloat(marginBottom),
     ).toBeLessThanOrEqual(document.documentElement.clientHeight);
+    // Something a project's code appends to the cover, after the book's shading: not the book's.
+    const added = document.createElement("div");
+    added.style.color = "red";
+    root.querySelector(".sb-board--front .sb-side--outside")!.append(added);
     root.focus();
     key(root, "ArrowRight");
     await waitFor(() => expect(status).toHaveTextContent("Page 1 of 12"), SETTLED);
     await expect(pages).not.toHaveAttribute("inert");
+    await expect(added.getAttribute("style")).toBe("color: red;");
+    added.remove();
   },
 };
 
@@ -280,9 +286,13 @@ export const Drag: Story = {
     pages.querySelector("article")!.append(ink);
 
     // A short, slow pull from the bottom-right corner (no flick) falls back.
+    // And something appended to the page as it lifts, after the book's shading.
+    const added = document.createElement("div");
+    added.style.color = "red";
     pointer(book, "pointerdown", width - 4, height - 4);
     for (let i = 1; i <= 6; i++) {
       await wait(50);
+      if (i === 3) pages.querySelector('[data-place="front"] > .sb-paper')!.append(added);
       pointer(book, "pointermove", width - 4 - i * 6, height - 4 - i * 2);
     }
     pointer(book, "pointerup", width - 40, height - 16);
@@ -290,7 +300,9 @@ export const Drag: Story = {
     await expect(line).toHaveTextContent("Page 4–5 of 12");
     await expect(status).toBeEmptyDOMElement();
     await expect(ink.style.color).toBe("red");
+    await expect(added.getAttribute("style")).toBe("color: red;");
     ink.remove();
+    added.remove();
 
     // Pulled across to the left page: it turns.
     pointer(book, "pointerdown", width - 4, height - 4);
