@@ -319,8 +319,12 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     const el = (path: string) =>
       bookRef.current?.querySelector<HTMLElement>(`:scope > ${path}`) ?? null;
     const children = (parent: HTMLElement) => parent.children as HTMLCollectionOf<HTMLElement>;
-    /** The last child: a face's or a board side's shading comes after its content. */
-    const last = (parent: HTMLElement) => parent.lastElementChild as HTMLElement | null;
+    /**
+     * A face's or a board side's shading: its last child of that class. The content comes before
+     * it and may use the class too, and a project's code may append elements after it.
+     */
+    const shading = (parent: HTMLElement, name = "sb-strip") =>
+      [...children(parent)].filter((c) => c.classList.contains(name)).pop() ?? null;
     const draw = (target: HTMLElement) => {
       drawn.current.add(target);
       return target.style;
@@ -378,7 +382,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         const { page: size, spineX: spine } = live.current;
         const s = turnStyle(fold(corner, which, size), move.dir, size, spine);
         draw(front).clipPath = s.frontClip;
-        setStrip(last(front), s.frontShade);
+        setStrip(shading(front), s.frontShade);
         const [wide, near] = children(castBox);
         setStrip(wide, s.castWide);
         setStrip(near, s.castNear);
@@ -407,7 +411,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         if (live.current.book.layout === "single" && move.under.kind !== "board") {
           draw(flapBox).opacity = singleFlapOpacity(fold(corner, which, size), size).toFixed(3);
         }
-        const edge = last(flap);
+        const edge = shading(flap);
         setStrip(edge?.previousElementSibling as HTMLElement | null, s.flap.shade);
         setStrip(edge, s.flap.edge);
       },
@@ -417,7 +421,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         if (!board || !bookEl) return;
         const s = boardStyle(degrees);
         draw(board).transform = s.transform;
-        for (const side of children(board)) draw(last(side)!).opacity = s.tint;
+        for (const side of children(board)) draw(shading(side, "sb-tint")!).opacity = s.tint;
         const castLeft = el(".sb-cast--left");
         const castRight = el(".sb-cast--right");
         if (castLeft) draw(castLeft).opacity = s.castLeft;
