@@ -94,6 +94,44 @@ export const Keyboard: Story = {
   },
 };
 
+/** A corner lifted under the mouse: what it hides can't take the focus, the pages in view can. */
+export const Peek: Story = {
+  args: { editable: true, start: 2 },
+  play: async ({ canvasElement }) => {
+    const settled = { timeout: 4000 };
+    await waitFor(() => expect(canvasElement.querySelector(".sb[data-ready]")).toBeTruthy());
+    const book = canvasElement.querySelector<HTMLElement>(".sb-book")!;
+    const field = (place: string) =>
+      book.querySelector<HTMLElement>(`.sb-face[data-place="${place}"] textarea`)!;
+    await waitFor(() => {
+      const { right, bottom } = book.getBoundingClientRect();
+      book.dispatchEvent(
+        new PointerEvent("pointermove", {
+          bubbles: true,
+          pointerId: 1,
+          pointerType: "mouse",
+          isPrimary: true,
+          clientX: right - 6,
+          clientY: bottom - 6,
+        }),
+      );
+      expect(book).toHaveAttribute("data-peek");
+      expect(field("flap")).toBeTruthy();
+    }, settled);
+    for (const place of ["right", "flap"]) {
+      field(place).focus();
+      await expect(document.activeElement).not.toBe(field(place));
+    }
+    for (const place of ["front", "left"]) {
+      field(place).focus();
+      await expect(document.activeElement).toBe(field(place));
+    }
+    book.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    await waitFor(() => expect(book).not.toHaveAttribute("data-peek"), settled);
+    await expect(document.activeElement).toBe(field("left"));
+  },
+};
+
 /** Identical content for pixel comparisons, with the Angular book first. */
 export const Compare: Story = {
   render: (options) => (

@@ -538,6 +538,9 @@ The rest of this page holds for Angular too, with these names:
   last, such as a form's values, in your own component.
 - The book renders on the server like React's (see [Server rendering](#server-rendering)), and
   hydrates in place.
+- An error thrown by a `(stateChange)` handler goes to Angular's `ErrorHandler`, as from any
+  output: the move's promise still resolves `true`. One thrown by `labels.status` rejects it, as
+  in React.
 
 ## Stability
 

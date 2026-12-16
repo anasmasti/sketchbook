@@ -69,6 +69,9 @@
           [attr.data-place]="f.place"
           [attr.data-side]="f.side"
           [attr.data-blank]="f.face.kind === 'blank' ? '' : null"
+          [inert]="
+            d.peek && (f.place === 'flap' || f.place === (d.turn!.dir > 0 ? 'right' : 'left'))
+          "
           [attr.aria-hidden]="
             f.place === 'flap' || (f.place === 'front' && !d.peek) ? 'true' : null
           "
