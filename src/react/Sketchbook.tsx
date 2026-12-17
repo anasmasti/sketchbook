@@ -318,18 +318,19 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
     // pages' and covers' content may use the same names (another book does).
     const el = (path: string) =>
       bookRef.current?.querySelector<HTMLElement>(`:scope > ${path}`) ?? null;
-    const children = (parent: HTMLElement) => parent.children as HTMLCollectionOf<HTMLElement>;
     /**
-     * A face's or a board side's shading: its last child of that class. The content comes before
-     * it and may use the class too, and a project's code may append elements after it.
+     * A part's children of one class. The last ones are the book's shading: a page's content comes
+     * before it and may use the class too. Other elements a project's code adds are left alone.
      */
-    const shading = (parent: HTMLElement, name = "sb-strip") =>
-      [...children(parent)].filter((c) => c.classList.contains(name)).pop() ?? null;
+    const named = (parent: HTMLElement, name: string) =>
+      [...(parent.children as HTMLCollectionOf<HTMLElement>)].filter((c) =>
+        c.classList.contains(name),
+      );
     const draw = (target: HTMLElement) => {
       drawn.current.add(target);
       return target.style;
     };
-    const setStrip = (strip: HTMLElement | null | undefined, style: StripStyle | null) => {
+    const setStrip = (strip: HTMLElement | undefined, style: StripStyle | null) => {
       if (!strip) return;
       if (style) Object.assign(draw(strip), style);
       else draw(strip).width = "0";
@@ -382,8 +383,8 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         const { page: size, spineX: spine } = live.current;
         const s = turnStyle(fold(corner, which, size), move.dir, size, spine);
         draw(front).clipPath = s.frontClip;
-        setStrip(shading(front), s.frontShade);
-        const [wide, near] = children(castBox);
+        setStrip(named(front, "sb-strip").pop(), s.frontShade);
+        const [wide, near] = named(castBox, "sb-strip");
         setStrip(wide, s.castWide);
         setStrip(near, s.castNear);
         draw(castBox).left = `${move.dir > 0 ? spine : 0}px`;
@@ -411,8 +412,8 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         if (live.current.book.layout === "single" && move.under.kind !== "board") {
           draw(flapBox).opacity = singleFlapOpacity(fold(corner, which, size), size).toFixed(3);
         }
-        const edge = shading(flap);
-        setStrip(edge?.previousElementSibling as HTMLElement | null, s.flap.shade);
+        const [shade, edge] = named(flap, "sb-strip").slice(-2);
+        setStrip(shade, s.flap.shade);
         setStrip(edge, s.flap.edge);
       },
       board: (move: BoardMove, degrees: number, shiftPx: number) => {
@@ -421,7 +422,10 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         if (!board || !bookEl) return;
         const s = boardStyle(degrees);
         draw(board).transform = s.transform;
-        for (const side of children(board)) draw(shading(side, "sb-tint")!).opacity = s.tint;
+        for (const side of named(board, "sb-side")) {
+          const tint = named(side, "sb-tint").pop();
+          if (tint) draw(tint).opacity = s.tint;
+        }
         const castLeft = el(".sb-cast--left");
         const castRight = el(".sb-cast--right");
         if (castLeft) draw(castLeft).opacity = s.castLeft;
@@ -445,7 +449,7 @@ export function Sketchbook(props: SketchbookProps): ReactElement {
         // The inside of the front board fades with the slide, leaving or coming back.
         const o = slideCoverOpacity(e, move.to !== 1).toFixed(3);
         const board = el(".sb-board--front");
-        if (board) for (const side of children(board)) draw(side).opacity = o;
+        if (board) for (const side of named(board, "sb-side")) draw(side).opacity = o;
       },
       fade: (out, to) => {
         if (out) keepFocus();

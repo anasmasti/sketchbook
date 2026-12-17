@@ -116,16 +116,22 @@ export const Default: Story = {
     await expect(
       book.offsetHeight + parseFloat(marginTop) + parseFloat(marginBottom),
     ).toBeLessThanOrEqual(document.documentElement.clientHeight);
-    // Something a project's code appends to the cover, after the book's shading: not the book's.
-    const added = document.createElement("div");
-    added.style.color = "red";
-    root.querySelector(".sb-board--front .sb-side--outside")!.append(added);
+    // Things a project's code appends to the cover, after the book's shading, and to its board:
+    // not the book's.
+    const added = [".sb-board--front .sb-side--outside", ".sb-board--front"].map((place) => {
+      const el = document.createElement("div");
+      el.style.color = "red";
+      root.querySelector(place)!.append(el);
+      return el;
+    });
     root.focus();
     key(root, "ArrowRight");
     await waitFor(() => expect(status).toHaveTextContent("Page 1 of 12"), SETTLED);
     await expect(pages).not.toHaveAttribute("inert");
-    await expect(added.getAttribute("style")).toBe("color: red;");
-    added.remove();
+    for (const el of added) {
+      await expect(el.getAttribute("style")).toBe("color: red;");
+      el.remove();
+    }
   },
 };
 
@@ -213,6 +219,15 @@ export const Single: Story = {
     pointer(book, "pointerup", width / 2, height * 0.72, "touch");
     await wait(1000);
     await expect(status).toHaveTextContent("Page 4 of 12");
+
+    // The book slides back to the front board's inside: what a project's code put there stays as it is.
+    const added = document.createElement("div");
+    added.style.color = "red";
+    book.querySelector(".sb-board--front")!.append(added);
+    key(root, "Home");
+    await waitFor(() => expect(status).toHaveTextContent("Inside front cover"), SETTLED);
+    await expect(added.getAttribute("style")).toBe("color: red;");
+    added.remove();
   },
 };
 
