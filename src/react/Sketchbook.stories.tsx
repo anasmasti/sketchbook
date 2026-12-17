@@ -359,6 +359,18 @@ export const Peek: Story = {
     await waitFor(() => expect(book).not.toHaveAttribute("data-peek"), SETTLED);
     await expect(document.activeElement).toBe(bookmark);
 
+    // The left corner: the focused page is the one lifted, and the page underneath is on the left.
+    hover(book, 6, height - 6);
+    await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
+    await expect(button("front")).toBe(bookmark);
+    for (const place of ["left", "flap"]) {
+      button(place).focus();
+      await expect(document.activeElement).toBe(bookmark);
+    }
+    book.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    await waitFor(() => expect(book).not.toHaveAttribute("data-peek"), SETTLED);
+    await expect(document.activeElement).toBe(bookmark);
+
     hover(book, width - 6, height - 6);
     await waitFor(() => expect(book).toHaveAttribute("data-peek"), SETTLED);
     context.canvas.getByRole("button", { name: "Reduce motion" }).click();
